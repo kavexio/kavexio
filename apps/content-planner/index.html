@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KAVEXIO Content Planner</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#020817;color:#e6f3ff;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}h1{margin:0}p{color:#9db2d0}
+form,.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #2a3d6b;background:#0b1b3a;color:#e6f3ff}
+#title{flex:1;min-width:200px}button{cursor:pointer}.main{background:linear-gradient(100deg,#0077d9,#7a5cff);border:0}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}section{background:#071230;border:1px solid #2a3d6b;border-radius:16px;padding:14px}h2{margin:0 0 8px;font-size:17px}
+article{background:#0d1f45;border-radius:12px;padding:12px;margin-top:10px;overflow-wrap:anywhere}small{display:block;color:#9db2d0;margin-bottom:8px}article select,article button{padding:5px 8px;margin-right:6px}
+</style></head><body><main>
+<h1>KAVEXIO Content Planner</h1><p>Plan posts and videos from idea to published. Your plan is saved only in this browser.</p>
+<form id="f"><input id="title" required placeholder="Content idea" aria-label="Content idea">
+<select id="type" aria-label="Type"><option>Video</option><option>Post</option><option>Article</option><option>Song</option><option>Campaign</option></select>
+<input id="date" type="date" aria-label="Publish date"><button class="main">Add to plan</button></form>
+<div id="board"></div>
+<div class="bar"><button id="save" type="button">Download backup</button><label>Restore backup <input id="load" type="file" accept=".json,application/json"></label></div>
+</main><script>
+const KEY='kx-planner',STAGES=['Idea','In progress','Scheduled','Published'],$=i=>document.getElementById(i);
+const clean=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.title==='string').map(x=>({title:x.title,type:String(x.type||'Post'),date:String(x.date||''),stage:STAGES.includes(x.stage)?x.stage:'Idea'})):[];
+let items=[];try{items=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function el(t,text){const n=document.createElement(t);if(text)n.textContent=text;return n}
+function render(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}
+$('board').replaceChildren(...STAGES.map(s=>{const list=items.filter(x=>x.stage===s).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),col=el('section');col.append(el('h2',s+' ('+list.length+')'));
+list.forEach(x=>{const card=el('article'),sel=el('select'),del=el('button','Delete');sel.setAttribute('aria-label','Stage');STAGES.forEach(v=>sel.append(el('option',v)));sel.value=x.stage;
+sel.onchange=()=>{x.stage=sel.value;render()};del.onclick=()=>{if(confirm('Delete this item?')){items.splice(items.indexOf(x),1);render()}};
+card.append(el('strong',x.title),el('small',x.type+(x.date?', '+x.date:', no date')),sel,del);col.append(card)});return col}))}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('title').value.trim();if(!t)return;items.push({title:t,type:$('type').value,date:$('date').value,stage:'Idea'});$('title').value='';render()};
+$('save').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='content-plan.json';a.click()};
+$('load').onchange=async e=>{try{const d=clean(JSON.parse(await e.target.files[0].text()));if(d.length&&confirm('Replace your current plan?')){items=d;render()}else if(!d.length)alert('No plan items found in that file.')}catch(x){alert('That file is not a valid backup.')}e.target.value=''};
+render();
+</script></body></html>

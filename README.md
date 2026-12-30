@@ -1,16 +1,14 @@
-## Hi there 👋
+# KAVEXIO
 
-<!--
-**kavexio/kavexio** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Create. Build. Grow. Inspire.
 
-Here are some ideas to get you started:
+- `apps/content-planner/` - Content Planner, a single-file browser app
+- `blogger-theme/` - theme for kavexio.blogspot.com
+- `docs/` - product notes and roadmap
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Publish the planner
+1. Upload the contents of this folder to the root of `github.com/kavexio/kavexio`.
+2. In Settings, Pages, choose "Deploy from a branch", then `main` and `/ (root)`.
+3. Open https://kavexio.github.io/kavexio/apps/content-planner/
+
+No build step, server or API key is needed.
